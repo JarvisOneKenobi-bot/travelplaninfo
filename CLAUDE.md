@@ -8,7 +8,7 @@ travelplaninfo.com: an English-first travel site where Atlas and the trip planne
 
 ## 🛑 NON-NEGOTIABLE: Never commit on local `main`
 
-`command-post/deploy_tpi.sh` exits **17** if local `main` has any unpushed commit it did not make. One commit there blocks every TPI publish and deploy. Every write goes on a branch or a worktree under `~/worktrees/tpi-*`, **docs included**.
+`~/.openclaw/workspace/jarvis-project/command-post/deploy_tpi.sh` (not `~/.openclaw/workspace/command-post`, a different repo) exits **17** if local `main` has any unpushed commit it did not make. One commit there blocks every TPI publish and deploy. Every write goes on a branch or a worktree under `~/worktrees/tpi-*`, **docs included**.
 
 - Don't leave untracked files in the main checkout either. If the same path later lands on `origin/main`, the deploy's fast-forward fails with exit 11.
 - Before ending: `git -C ~/.openclaw/workspace/jarvis-project/travelplaninfo status -sb` must show no "ahead" count.
@@ -17,7 +17,7 @@ travelplaninfo.com: an English-first travel site where Atlas and the trip planne
 ## 🛑 NON-NEGOTIABLE: Deploy
 
 - **VPS only, never Vercel.** Apache → PM2 `tpi` on the VPS. Runbook (host, app path, TLS): memory `project_tpi_not_on_vercel.md`.
-- **Deploy = `command-post/deploy_tpi.sh`** (git push → ssh pull/build/pm2). It makes its own publish commits on `main`, and that is the only sanctioned way commits land there.
+- **Deploy = `deploy_tpi.sh`** in that same jarvis-project `command-post/` (git push → ssh pull/build/pm2). It makes its own publish commits on `main`, and that is the only sanctioned way commits land there.
 - **Purge Cloudflare after every deploy** (memory `feedback_cloudflare_purge_after_deploy.md`).
 - **No deploy without Jose's visual review and explicit go-ahead.** Prod SSH work is written as a `.sh` that Jose runs with `! bash <path>`.
 
@@ -41,11 +41,12 @@ Next.js 16 (App Router, `src/app/[locale]/…`) · React 19 · TypeScript 5.7 ·
 ## Content
 
 - Articles are JSON: `content/articles/{slug}.json`, rendered by `src/lib/articles.ts` and `src/app/[locale]/[slug]/page.tsx`. Scheduled articles stage in `content/queued/`.
-- Articles come from the Jarvis content pipeline (`~/.openclaw/workspace/jarvis-project/`): brief → `sonnet_writer.py` → `image_pipeline.py` → `content_assembler.py` → `content_reviewer.py` → `command-post/tpi_publisher.py`. Never hand-place an article that skipped the humanizer or the reviewer.
+- Articles come from the Jarvis content pipeline (`~/.openclaw/workspace/jarvis-project/`): brief → `sonnet_writer.py` → `image_pipeline.py` → `content_assembler.py` → `content_reviewer.py` → Jose preview → `command-post/tpi_publisher.py`. Never hand-place an article that skipped the humanizer or the reviewer.
+- 🛑 **`tpi_publisher.py --approve` is a production deploy**: it builds and then calls `deploy_tpi.sh` at once (push + VPS). No hook guards it. Run `--dry-run` first; run `--approve` only after Jose's visual go-ahead, then purge Cloudflare.
 - **Slugs are evergreen, with no year.** `command-post/slug_guard.py` enforces the mechanical rules; the `slug-naming` skill covers judgment. A rename after publish ships with redirects for all 6 locales.
 - **Imagery: no chauffeur, black-fleet, limo or name-sign scenes.** Ordinary travel scenes only, enforced by `command-post/lib/tpi_image_policy.py`.
 - **Schedule runner:** `tpi-schedule-runner.timer` has been **disabled since 2026-09-13**. Re-enable it only through the slice-4 script, because the catch-up tick fires immediately.
-- Affiliates: Hotels.com (CJ) is primary; Travelpayouts/Aviasales for flights. Detail: memory `tpi-affiliate-cta-architecture.md`.
+- Affiliates: one partner set everywhere per D7, governed by `src/config/affiliates.ts`. Hotels.com (CJ) is the main hotel CTA; flights via Travelpayouts/Aviasales; activities via Klook. Detail: memory `tpi-affiliate-cta-architecture.md`.
 
 ## Atlas (the planner assistant)
 
@@ -56,4 +57,4 @@ Next.js 16 (App Router, `src/app/[locale]/…`) · React 19 · TypeScript 5.7 ·
 ## Memory pointers
 
 Memory dir: `/home/jarvis/.claude/projects/-home-jarvis/memory/`.
-`feedback_never_commit_tpi_local_main` · `project_tpi_not_on_vercel` · `feedback_tpi_no_chauffeur_imagery` · `feedback_tpi_design` (Design A final) · `feedback_tpi_planner_section_design` · `project_tpi_atlas_d1_d10_decisions` · `project_atlas_roadmap_2026-11` · `feedback_evergreen_slugs_no_year`.
+`feedback_never_commit_tpi_local_main.md` · `project_tpi_not_on_vercel.md` · `feedback_tpi_no_chauffeur_imagery.md` · `feedback_tpi_design.md` (Design A final) · `feedback_tpi_planner_section_design.md` · `project_tpi_atlas_d1_d10_decisions.md` · `project_atlas_roadmap_2026-11.md` · `feedback_evergreen_slugs_no_year.md`.
